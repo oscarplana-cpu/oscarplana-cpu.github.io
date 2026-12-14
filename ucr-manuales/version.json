@@ -1,5 +1,12 @@
 {
-  "fecha": "2026-11-24 11:02",
-  "commit_herramienta": "49d622b",
-  "huellas_md": {}
+  "fecha": "2026-12-14 22:38",
+  "commit_herramienta": "6b794a7",
+  "huellas_md": {
+    "9c5a2b2a6419": "eabd46f13d50280b77d64dc6e4ef5d0d01511c4bebd92d9219ff4177665844b9",
+    "65ddefb56ca9": "f3faf359c4c069cc39973c07afe23c4069a3054efda9d21471a606ca2a4812a8",
+    "b5372154b53b": "4c8bcc689be990c833bc34b1df4b6ac3fa3cddb797d45d6c3ba42d4b520d3dc9",
+    "819f98f4c4bd": "deca6f8055b35fcc51115b5ddf9aac31e3fe13d9ee9d468270574c79c9c7052f",
+    "d329a46965ff": "e73e0d8c2b4d205e40460078e26d55dc538f92bb619da04ca89d9bd8601a6d5f",
+    "7d1d84cf6992": "79e8f5ae7ee4a50c6b302688dcd9710582cfd8965a4648dfe664c4a3e901ff17"
+  }
 }

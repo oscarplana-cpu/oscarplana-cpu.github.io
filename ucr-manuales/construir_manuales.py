@@ -12,9 +12,11 @@ Uso:
 Sin --claves usa las variables UCR_MANUALES_PWD_ADMIN y UCR_MANUALES_PWD_LECTURA.
 
 version.json guarda la fecha, el commit de la herramienta que recogen los manuales y la huella del texto de cada documento (para saber si ha cambiado).
+En version.json cada documento va con un código (los 12 primeros caracteres del sha256 de su clave), nunca con su nombre:
+el archivo es público y no debe decir qué documentos hay. Para comparar huellas, calcula el código de la clave igual.
 La conexión con la herramienta UCR se activa o desactiva en config.json (no hace falta volver a construir).
 """
-import argparse, base64, json, os, pathlib, secrets, datetime
+import argparse, base64, hashlib, json, os, pathlib, re, secrets, datetime
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -51,7 +53,6 @@ def paquete(nivel):
     ind = json.dumps(meta, ensure_ascii=False).encode()
     return len(ind).to_bytes(4, "big") + ind + cuerpo
 
-k_lec, k_adm = AESGCM.generate_key(256), AESGCM.generate_key(256)
 
 def cifrar(clave, datos):
     iv = secrets.token_bytes(12)
@@ -62,14 +63,22 @@ def envolver(pwd, carga):
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=sal, iterations=ITER)
     d = cifrar(kdf.derive(pwd.encode()), carga); d["sal"] = b64(sal); return d
 
-datos = {
+PROHIBIDAS = re.compile(r"tesis|planteamiento|autor[ií]a|continuidad|acuerdo", re.I)
+codigo = lambda c: c if re.fullmatch(r"[0-9a-f]{12}", c) else hashlib.sha256(c.encode()).hexdigest()[:12]
+
+for intento in range(50):  # el texto cifrado es aleatorio: si por azar contiene una palabra vigilada, se vuelve a cifrar
+    k_lec, k_adm = AESGCM.generate_key(256), AESGCM.generate_key(256)
+    datos = {
     "iter": ITER,
     "llaves": [envolver(env["UCR_MANUALES_PWD_ADMIN"], k_lec + k_adm), envolver(env["UCR_MANUALES_PWD_LECTURA"], k_lec)],
     "lectura": cifrar(k_lec, paquete("lectura")),
     "admin": cifrar(k_adm, paquete("admin")),
     "fecha": datetime.date.today().strftime("%d/%m/%Y"),
-}
-html = (AQUI / "plantilla.html").read_text(encoding="utf-8").replace("/*DATOS*/null", json.dumps(datos, separators=(",", ":")))
+    }
+    html = (AQUI / "plantilla.html").read_text(encoding="utf-8").replace("/*DATOS*/null", json.dumps(datos, separators=(",", ":")))
+    if not PROHIBIDAS.search(html): break
+else:
+    raise SystemExit("El HTML contiene una palabra vigilada (tesis, autoría...) después de 50 intentos: revisa plantilla.html.")
 for t in (env["UCR_MANUALES_PWD_ADMIN"], env["UCR_MANUALES_PWD_LECTURA"]):
     assert t not in html, "Una contraseña ha acabado en el HTML"
 for d in docs:
@@ -78,5 +87,6 @@ sal = pathlib.Path(a.salida); sal.mkdir(parents=True, exist_ok=True)
 (sal / "index.html").write_text(html, encoding="utf-8")
 if not (sal / "config.json").exists():
     (sal / "config.json").write_text((AQUI / "config.json").read_text(encoding="utf-8"), encoding="utf-8")
-(sal / "version.json").write_text(json.dumps({"fecha": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "commit_herramienta": a.commit, "huellas_md": json.loads(a.huellas)}, indent=2) + "\n", encoding="utf-8")
+(sal / "version.json").write_text(json.dumps({"fecha": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "commit_herramienta": a.commit, "huellas_md": {codigo(k): v for k, v in json.loads(a.huellas).items()}}, indent=2) + "\n", encoding="utf-8")
+assert not PROHIBIDAS.search((sal / "version.json").read_text(encoding="utf-8")), "version.json nombra un documento"
 print("index.html:", round(len(html) / 1e6, 2), "MB ->", sal, "·", len(docs), "documentos")

@@ -1,7 +1,7 @@
 {
- "name": "Portal de Valoración",
- "short_name": "CAR León Valoración",
- "description": "Cálculo y consulta de valoraciones del CAR de León (piloto, datos con nombre en clave).",
+ "name": "Portal de Valoración · CAR de León",
+ "short_name": "UCR de Madrid Valoración",
+ "description": "Cálculo y consulta de valoraciones de la Unidad de Control del Rendimiento del CAR de Madrid (piloto, datos con nombre en clave).",
  "lang": "es",
  "start_url": "./",
  "scope": "./",

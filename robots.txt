@@ -1,0 +1,3 @@
+# Red de Valoración CAR: nada de este sitio se indexa
+User-agent: *
+Disallow: /

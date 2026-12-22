@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
-ITER = 310000
+ITER = 600000  # OWASP, PBKDF2-HMAC-SHA256 (revisión de seguridad 22/12/2026)
 AQUI = pathlib.Path(__file__).resolve().parent
 b64 = lambda b: base64.b64encode(b).decode()
 
